@@ -43,7 +43,7 @@
     main { width: min(1180px, calc(100% - 32px)); margin: 0 auto; padding: 26px 0 60px; }
     .notice { margin-bottom: 18px; padding: 10px 12px; border-left: 4px solid var(--blue); background: var(--blue-soft); color: #25435f; font-size: 13px; }
     .view[hidden] { display: none; }
-    .workspace { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(300px, .65fr); gap: 18px; align-items: start; }
+    .workspace { display: grid; gap: 18px; }
     .panel { border: 1px solid var(--line); background: var(--paper); }
     .panel-head { padding: 18px 20px; border-bottom: 1px solid var(--line); }
     .panel-head h1, .panel-head h2 { margin: 0; letter-spacing: 0; }
@@ -66,14 +66,20 @@
     .summary-stat strong, .summary-stat span { display: block; }
     .summary-stat strong { font-size: 18px; }
     .summary-stat span { margin-top: 2px; color: var(--muted); font-size: 11px; text-transform: uppercase; }
-    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; padding: 18px 20px; border: 1px solid var(--line); background: var(--paper); }
     .button { min-height: 42px; padding: 8px 14px; border: 1px solid var(--ink); background: var(--ink); color: #fff; font-weight: 720; }
     .button:hover { background: #3c4043; }
     .button.secondary { border-color: #9da29c; background: #fff; color: var(--ink); }
     .button.secondary:hover { background: #f1f2ef; }
     .button.approve { border-color: var(--green); background: var(--green); }
     .button:disabled { cursor: not-allowed; opacity: .48; }
-    .side-stack { display: grid; gap: 18px; }
+    .status-section { margin-top: 18px; padding: 15px 16px; border-left: 5px solid var(--blue); background: var(--blue-soft); }
+    .status-section h2 { margin: 0 0 8px; font-size: 15px; }
+    .status-list { display: grid; gap: 7px; margin: 0; padding: 0; list-style: none; font-size: 13px; }
+    .status-list li { display: flex; justify-content: space-between; gap: 14px; padding-bottom: 7px; border-bottom: 1px solid #d5e1ef; }
+    .status-list li:last-child { padding-bottom: 0; border-bottom: 0; }
+    .status-list strong { flex: 0 0 auto; }
+    .decision-panel { border: 1px solid var(--line); background: var(--paper); }
     .progress { display: flex; gap: 5px; margin-top: 12px; }
     .progress span { height: 4px; flex: 1; background: #dde0db; }
     .progress span.done { background: var(--teal); }
@@ -86,7 +92,7 @@
     .option span { margin-top: 3px; color: var(--muted); font-size: 12px; }
     .option button { width: 100%; min-height: 36px; margin-top: 10px; border: 1px solid var(--ink); background: #fff; color: var(--ink); font-weight: 720; }
     .option button.selected { border-color: var(--teal); background: var(--teal); color: #fff; }
-    .important { padding: 16px; border-left: 5px solid var(--red); background: #fff7f5; }
+    .important { margin-top: 12px; padding: 15px 16px; border-left: 5px solid var(--red); background: #fff7f5; }
     .important h3 { margin: 0 0 8px; font-size: 15px; }
     .important ul { margin: 0; padding-left: 18px; font-size: 13px; }
     .important li { margin: 5px 0; }
@@ -117,20 +123,62 @@
     .calendar { display: grid; grid-template-columns: repeat(7, minmax(105px, 1fr)); overflow-x: auto; border: 1px solid var(--line); background: var(--line); gap: 1px; }
     .calendar-day { min-height: 260px; padding: 10px; background: #fff; }
     .calendar-day > strong { display: block; margin-bottom: 9px; color: var(--muted); font-size: 12px; text-transform: uppercase; }
-    .cal-event { margin: 6px 0; padding: 8px; border-left: 4px solid var(--teal); background: var(--teal-soft); font-size: 12px; }
+    .cal-event { width: 100%; margin: 6px 0; padding: 8px; border: 0; border-left: 4px solid var(--teal); background: var(--teal-soft); color: var(--ink); font-size: 12px; text-align: left; }
+    .cal-event:hover, .cal-event:focus-visible { background: #d9ebe7; outline: 2px solid var(--teal); outline-offset: 1px; }
     .cal-event.routine { border-color: #7a838b; background: #f0f2f3; }
+    .cal-event-title, .cal-event-action { display: block; }
+    .cal-event-title { font-weight: 700; }
+    .cal-event-action { margin-top: 4px; color: var(--teal); font-size: 10px; font-weight: 850; text-transform: uppercase; }
+    .calendar-hint { margin: 0 0 14px; padding: 10px 12px; border-left: 4px solid var(--blue); background: var(--blue-soft); color: #25435f; font-size: 13px; }
+    .calendar-entry-sheet { display: grid; gap: 11px; }
+    .calendar-entry-hero, .calendar-entry-row, .calendar-entry-notes { padding: 14px; background: #f5f5f4; }
+    .calendar-entry-hero { border-left: 5px solid var(--teal); }
+    .calendar-entry-hero strong { display: block; font-size: 21px; line-height: 1.2; }
+    .calendar-entry-hero span, .calendar-entry-row span { display: block; margin-top: 5px; color: var(--muted); font-size: 13px; }
+    .calendar-entry-row strong { display: block; }
+    .calendar-entry-notes p { margin: 5px 0; font-size: 13px; }
+    .calendar-entry-notes a { color: var(--blue); overflow-wrap: anywhere; }
     .success { padding: 14px 16px; border-left: 5px solid var(--green); background: var(--green-soft); color: #255c37; font-weight: 760; }
     .evidence-intro { max-width: 760px; }
     .evidence-intro h1 { margin: 0 0 7px; font-size: 26px; }
     .evidence-intro p { color: var(--muted); }
-    .architecture { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 22px 0; }
-    .arch-card { padding: 15px; border-top: 5px solid var(--teal); background: #fff; }
-    .arch-card:nth-child(2) { border-color: var(--blue); }
-    .arch-card:nth-child(3) { border-color: var(--green); }
-    .arch-card:nth-child(4) { border-color: #4a4f54; }
-    .arch-card strong { display: block; font-size: 14px; text-transform: uppercase; }
-    .arch-card ul { margin: 9px 0 0; padding-left: 18px; font-size: 12px; }
-    .arch-card li { margin: 5px 0; }
+    .architecture-intro { margin: 3px 0; color: var(--muted); font-size: 13px; }
+    .architecture-map { display: grid; grid-template-columns: minmax(320px, 1.55fr) 34px minmax(190px, 1fr) 30px minmax(190px, 1fr) 30px minmax(205px, 1fr); grid-template-rows: auto auto; gap: 12px 0; margin-top: 20px; align-items: stretch; }
+    .architecture-world, .architecture-stage { min-width: 0; padding: 15px; border: 1px solid var(--line); border-top: 5px solid #5f6368; background: #fff; }
+    .architecture-world.event { grid-column: 1; grid-row: 1; border-top-color: var(--teal); }
+    .architecture-world.personal { grid-column: 1; grid-row: 2; }
+    .architecture-world > h2 { margin: 0 0 10px; font-size: 14px; text-transform: uppercase; }
+    .world-stage { padding: 9px 0; border-top: 1px solid #e2e3df; }
+    .world-stage:first-of-type { padding-top: 0; border-top: 0; }
+    .world-stage:last-child { padding-bottom: 0; }
+    .world-stage > strong, .architecture-stage > strong { display: block; font-size: 13px; text-transform: uppercase; }
+    .world-stage.input > strong { color: #5f6368; }
+    .world-stage.ai > strong { color: var(--teal); }
+    .world-stage.deterministic > strong { color: var(--green); }
+    .architecture-stage.agent { grid-column: 3; grid-row: 1 / 3; border-top-color: var(--blue); background: #f6f8fc; }
+    .architecture-stage.guard { grid-column: 5; grid-row: 1 / 3; border-top-color: var(--green); background: #f5faf6; }
+    .architecture-stage.outputs { grid-column: 7; grid-row: 1 / 3; border-top-color: #303134; }
+    .architecture-stage > span { display: block; margin-bottom: 6px; color: var(--muted); font-size: 11px; font-weight: 800; text-transform: uppercase; }
+    .architecture-stage > strong { color: var(--ink); font-size: 16px; }
+    .architecture-stage ul, .world-stage ul { margin: 7px 0 0; padding-left: 17px; font-size: 12px; }
+    .architecture-stage li, .world-stage li { margin: 4px 0; }
+    .architecture-stage li strong, .world-stage li strong { display: inline; font-size: inherit; text-transform: none; }
+    .architecture-arrow { display: grid; place-items: center; color: #5f6368; font-size: 25px; }
+    .architecture-arrow.event { grid-column: 2; grid-row: 1; }
+    .architecture-arrow.personal { grid-column: 2; grid-row: 2; }
+    .architecture-arrow.to-guard { grid-column: 4; grid-row: 1 / 3; }
+    .architecture-arrow.to-outputs { grid-column: 6; grid-row: 1 / 3; }
+    .output-group { margin-top: 11px; padding-top: 9px; border-top: 1px solid #e2e3df; }
+    .output-group strong { font-size: 13px; }
+    .output-group ul { margin-top: 5px; }
+    .architecture-legend { display: flex; flex-wrap: wrap; gap: 8px 17px; margin-top: 13px; padding: 10px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); color: var(--muted); font-size: 12px; }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+    .legend-swatch { width: 11px; height: 11px; background: #5f6368; }
+    .legend-swatch.extraction { background: var(--teal); }
+    .legend-swatch.reasoning { background: var(--blue); }
+    .legend-swatch.deterministic { background: var(--green); }
+    .legend-swatch.output { background: #303134; }
+    .architecture-note { margin: 11px 0 0; color: var(--muted); font-size: 13px; }
     .metric-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 20px; }
     .metric { padding: 14px; border-top: 4px solid var(--blue); background: #fff; }
     .metric strong, .metric span { display: block; }
@@ -146,9 +194,15 @@
     .limitations ul { margin: 0; padding-left: 20px; font-size: 13px; }
     .limitations li { margin: 5px 0; }
     @media (max-width: 850px) {
-      .workspace { grid-template-columns: 1fr; }
-      .side-stack { order: -1; }
-      .architecture, .metric-grid { grid-template-columns: 1fr 1fr; }
+      .architecture-map { display: flex; flex-direction: column; gap: 10px; }
+      .architecture-arrow { min-height: 18px; transform: rotate(90deg); }
+      .architecture-arrow.event, .architecture-arrow.personal { display: none; }
+      .architecture-stage.agent { order: 3; }
+      .architecture-arrow.to-guard { order: 4; }
+      .architecture-stage.guard { order: 5; }
+      .architecture-arrow.to-outputs { order: 6; }
+      .architecture-stage.outputs { order: 7; }
+      .metric-grid { grid-template-columns: 1fr 1fr; }
       .drawer { grid-template-columns: 1fr; }
       .drawer-dismiss { display: none; }
       .drawer-panel { width: 100%; }
@@ -162,7 +216,9 @@
       .slot { display: block; }
       .state { display: inline-block; margin-top: 6px; }
       .summary-footer, .scoreboard { grid-template-columns: 1fr; }
-      .architecture, .metric-grid, .compare { grid-template-columns: 1fr; }
+      .status-list li { display: block; }
+      .status-list strong { display: block; margin-top: 2px; }
+      .metric-grid, .compare { grid-template-columns: 1fr; }
       .button { width: 100%; }
     }
   </style>
@@ -198,37 +254,36 @@
             </div>
             <div class="panel-body">
               <div class="week-list" id="week-list"></div>
+              <section class="status-section" aria-labelledby="goal-coverage-title">
+                <h2 id="goal-coverage-title">Goal coverage</h2>
+                <ul class="status-list" id="goal-coverage"></ul>
+              </section>
+              <section class="important" aria-labelledby="important-title">
+                <h3 id="important-title">Important</h3>
+                <ul id="important-list"></ul>
+              </section>
               <div class="summary-footer">
                 <div class="summary-stat"><strong id="source-count">12/21</strong><span>sources represented</span></div>
                 <div class="summary-stat"><strong>2</strong><span>partial sources disclosed</span></div>
                 <div class="summary-stat"><strong id="decision-count">2</strong><span>decisions remaining</span></div>
               </div>
-              <div class="actions">
-                <button class="button secondary" data-drawer="events">View event details</button>
-                <button class="button secondary" data-drawer="close-calls" id="close-calls-button" disabled>Review close calls</button>
-                <button class="button approve" id="approve-button" disabled>Approve for calendar</button>
-              </div>
             </div>
           </article>
 
-          <aside class="side-stack">
-            <div class="panel">
-              <div class="panel-head">
-                <h2>Needs decision</h2>
-                <p>One consequential choice at a time.</p>
-                <div class="progress" id="decision-progress"><span></span><span></span></div>
-              </div>
-              <div id="decision-host"></div>
+          <section class="decision-panel" aria-labelledby="decision-title">
+            <div class="panel-head">
+              <h2 id="decision-title">Needs decision</h2>
+              <p>One consequential choice at a time.</p>
+              <div class="progress" id="decision-progress"><span></span><span></span></div>
             </div>
-            <div class="important">
-              <h3>Important</h3>
-              <ul>
-                <li>Price unconfirmed for two selected public listings.</li>
-                <li>One festival uses a disclosed provisional three-hour planning duration.</li>
-                <li>Gym is a soft target; any shortfall remains visible rather than silently enforced.</li>
-              </ul>
-            </div>
-          </aside>
+            <div id="decision-host"></div>
+          </section>
+
+          <div class="actions">
+            <button class="button secondary" data-drawer="events">View event details</button>
+            <button class="button secondary" data-drawer="close-calls" id="close-calls-button" disabled>Review close calls</button>
+            <button class="button approve" id="approve-button" disabled>Approve for calendar</button>
+          </div>
         </div>
       </section>
 
@@ -240,6 +295,7 @@
           </div>
           <div class="panel-body">
             <div id="calendar-success" hidden></div>
+            <p class="calendar-hint"><strong>Try it:</strong> open Gordon Biersch Night Market to inspect a fully detailed calendar entry. All teal public-event entries are interactive.</p>
             <div class="calendar" id="calendar-grid"></div>
           </div>
         </article>
@@ -250,12 +306,36 @@
           <h1>How the prototype works</h1>
           <p>An agentic assistant reduces the administrative and cognitive load of discovering worthwhile events, balancing competing needs, and turning decisions into a feasible plan. The public build demonstrates the review loop without live credentials or personal data.</p>
         </div>
-        <div class="architecture">
-          <div class="arch-card"><strong>Discovery agent</strong><ul><li>Normalizes public listings</li><li>Corroborates partial facts</li><li>Deduplicates conflicts</li><li>Reports source health</li></ul></div>
-          <div class="arch-card"><strong>Orchestrator</strong><ul><li>Fits preferences and novelty</li><li>Balances soft goals</li><li>Evaluates route chains</li><li>Handles flexible attendance</li></ul></div>
-          <div class="arch-card"><strong>Action guard</strong><ul><li>Protects user-created blocks</li><li>Rejects hostile source instructions</li><li>Requires explicit approval</li><li>Prevents unsupported actions</li></ul></div>
-          <div class="arch-card"><strong>Review surfaces</strong><ul><li>Concise weekly summary</li><li>One decision per conflict</li><li>Close-call comparisons</li><li>Dedicated calendar output</li></ul></div>
+        <p class="architecture-intro">AI interprets noisy real-world evidence and fuzzy personal trade-offs.</p>
+        <p class="architecture-intro">Deterministic components preserve source facts, calculate constraints, and control calendar actions.</p>
+        <div class="architecture-map" aria-label="Event and personal evidence converge into orchestration, action guard, and outputs">
+          <div class="architecture-world event">
+            <h2>Event world</h2>
+            <div class="world-stage input"><strong>Public event inputs</strong><ul><li><strong>21-source catalog</strong> across JSON API, iCal, RSS, and HTML readers</li><li><strong>Real Bay Area public listings</strong> and user-shared social links</li><li><strong>Current frozen snapshot:</strong> 12 of 21 sources represented</li></ul></div>
+            <div class="world-stage ai"><strong>Data extraction, clean-up and validation</strong><ul><li><strong>Reader-specific extraction</strong> into one event schema</li><li><strong>Corroboration, deduplication, and conflict handling,</strong> plus attendance flexibility and dog-access evidence</li><li><strong>Hostile-source detection</strong> quarantines suspicious records before orchestration</li><li><strong>Per-source health</strong> supports graceful continuation around failures</li></ul></div>
+            <div class="world-stage input"><strong>Validated candidate pool</strong><ul><li><strong>Grounded facts retained</strong> with field-level source evidence</li><li><strong>Every candidate gets a disposition:</strong> selected, close call, gated, partial, duplicate, or excluded</li><li><strong>User-shared strong interest</strong> transfers to the canonical event</li></ul></div>
+          </div>
+
+          <div class="architecture-world personal">
+            <h2>Personal world</h2>
+            <div class="world-stage input"><strong>Live user context</strong><ul><li><strong>Telegram text and voice,</strong> plus user-created calendar entries</li><li><strong>Calendar ownership metadata</strong> separates agent-created from protected entries</li><li><strong>Current-week plan</strong> and date-specific, expiring availability</li></ul></div>
+            <div class="world-stage input"><strong>Deep user model &amp; memory</strong><ul><li><strong>Taste and personal context:</strong> home, work, transport, dog care, and explicit corrections</li><li><strong>Hard and soft goals</strong> across weekly, quarterly, and annual horizons</li><li><strong>Rolling recent-balance ledger</strong> across activities and social configurations</li></ul></div>
+            <div class="world-stage deterministic"><strong>Deterministic feasibility</strong><ul><li><strong>Calendar ownership and constraints,</strong> including hard commitments, soft goals, and last viable opportunities</li><li><strong>Grounded door-to-door routes</strong> from home, work, or the prior event</li><li><strong>Flexible attendance</strong> trims only suitable formats and discloses the assumption</li><li><strong>Dog-care checks</strong> combine consecutive events and flag long outings unless every stop is dog-friendly</li></ul></div>
+          </div>
+
+          <div class="architecture-arrow event" aria-hidden="true">&#8600;</div>
+          <div class="architecture-arrow personal" aria-hidden="true">&#8599;</div>
+
+          <div class="architecture-stage agent"><span>LLM reasoning</span><strong>Orchestrator agent</strong><ul><li><strong>Natural-language understanding</strong> for requests and changes</li><li><strong>Personalized event fit</strong> across taste, novelty, popularity, seasonal favorites, and social fit</li><li><strong>Day-and-time decisions</strong> account for the rest of the schedule, goals, and shared time budget</li><li><strong>Logistics-aware comparison</strong> uses commute, combined dog-care impact, and disclosed trimmed-attendance options</li><li><strong>Hard versus soft reasoning:</strong> enforce hard constraints; weigh soft targets without silently overruling a better experience</li><li><strong>Recent-balance awareness</strong> keeps less-visible priorities from silently starving</li><li><strong>Grounded choices only;</strong> never invent event facts and make the smallest useful change</li></ul></div>
+
+          <div class="architecture-arrow to-guard" aria-hidden="true">&#8594;</div>
+          <div class="architecture-stage guard"><span>Deterministic logic</span><strong>Action guard</strong><ul><li><strong>Preflights the complete calendar</strong> before writing</li><li><strong>Dedicated calendar only;</strong> never writes to the primary calendar</li><li><strong>Ownership metadata</strong> limits autonomous changes to agent-created entries</li><li><strong>Action isolation</strong> rejects unsupported actions and quarantined records</li><li><strong>Hard boundaries</strong> block protected entries, purchases, RSVPs, and external messages</li><li><strong>Explicit approval</strong> is required for gated actions</li><li><strong>Honest outcomes:</strong> applied, skipped, blocked, partial, and failed actions remain distinct</li></ul></div>
+
+          <div class="architecture-arrow to-outputs" aria-hidden="true">&#8594;</div>
+          <div class="architecture-stage outputs"><span>Review surface</span><strong>Outputs</strong><div class="output-group"><strong>Telegram</strong><ul><li>Concise weekly plan or re-plan report</li><li>One-tap event details, source coverage, close calls, and balance</li><li>Decision checkpoints hold gated actions for explicit approval</li></ul></div><div class="output-group"><strong>Calendar</strong><ul><li>Detailed entries with state, venue, price, link, and source</li></ul></div><div class="output-group"><strong>Feedback loop</strong><ul><li>Explicit preferences and rules feed the long-term user model and memory</li></ul></div></div>
         </div>
+        <div class="architecture-legend" aria-label="Architecture color legend"><span class="legend-item"><span class="legend-swatch"></span>Inputs &amp; context</span><span class="legend-item"><span class="legend-swatch extraction"></span>Extraction &amp; validation</span><span class="legend-item"><span class="legend-swatch reasoning"></span>LLM reasoning</span><span class="legend-item"><span class="legend-swatch deterministic"></span>Deterministic logic &amp; guardrails</span><span class="legend-item"><span class="legend-swatch output"></span>Outputs &amp; review</span></div>
+        <p class="architecture-note"><strong>Autonomy inside the sandbox; approval at every wall.</strong> The private prototype connects Telegram, Google Routes, and a dedicated calendar. This public build safely simulates its review and approval surface.</p>
         <div class="metric-grid">
           <div class="metric"><strong>Discovery fidelity</strong><span>Source attempt coverage, factual validation, deduplication, and failure disclosure.</span></div>
           <div class="metric"><strong>Planning quality</strong><span>Feasibility, hard-constraint safety, soft-goal arbitration, and useful alternatives.</span></div>
@@ -294,7 +374,7 @@
       market: { title: "Summer Series Music + Market", time: "6–8.30pm", venue: "Downtown SV", price: "Free", source: "https://www.sunnyvale.ca.gov/Home/Components/Calendar/Event/12326/19?curm=8&cury=2026", reasons: ["local", "food available", "dog friendly", "seasonal"] },
       loteria: { title: "Loteria Game Night (Mexican Bingo)", time: "6–8pm", venue: "Tacolicious Marina, SF", price: "Free with food or drink purchase", source: "https://www.sfstation.com/loteria-game-night-mexican-bingo-at-tacolicious-e15766677", reasons: ["distinctive concept", "food available", "social fit"] },
       jeopardy: { title: "Jeopardy Bar League", time: "7–9pm", venue: "San Pedro Square Market, SJ", price: "Free", source: "https://sjdowntown.com/event/jeopardy-bar-league/2026-08-11/", reasons: ["games", "food available", "local"] },
-      nightMarket: { title: "Gordon Biersch Night Market", time: "5–9pm", venue: "Gordon Biersch Brewery, SJ", price: "Free", source: "https://sf.funcheap.com/san-joses-gordon-biersch-night-market-16/", reasons: ["night market", "food available", "seasonal"] },
+      nightMarket: { title: "Gordon Biersch Night Market", date: "Thu, Aug 13, 2026", time: "5–9pm", venue: "Gordon Biersch Brewery, SJ", price: "Free", dogAccess: "Unconfirmed", dogPolicySource: "https://www.gordonbiersch.com/series/gordon-biersch-night-market/", source: "https://sf.funcheap.com/san-joses-gordon-biersch-night-market-16/", reasons: ["night market", "food available", "seasonal"] },
       plaza: { title: "Concerts on the Plaza – Phil of Genesis", time: "6–7.30pm", venue: "Civic Center Plaza, MV", price: "Price unconfirmed", source: "https://www.mountainview.gov/our-city/departments/community-services/special-events/concerts-on-the-plaza", reasons: ["local", "live music", "easy commute"] },
       ajaVu: { title: "Concerts in the Park – Aja Vu", time: "6.30–8pm", venue: "Live Oak Park, SC", price: "Free", source: "https://www.discoversantaclara.org/event/city-of-santa-clara-concerts-in-the-park-2026-08-14/", reasons: ["free", "live music", "park setting"] },
       jointChiefs: { title: "Live Music ft. The Joint Chiefs", time: "6–9pm", venue: "San Pedro Square Market, SJ", price: "Price unconfirmed", source: "https://sanpedrosquaremarket.com/calendar/live-music-ft-the-joint-chiefs-1", reasons: ["food available", "live music", "social fit"] },
@@ -337,11 +417,13 @@
     function finalPlan() {
       return basePlan.map(item => {
         if (item.decision === "tue") {
+          if (!state.decisions.tue) return item;
           return state.decisions.tue === "jeopardy"
             ? { day: "Tue", title: publicEvents.jeopardy.title, meta: "SJ · Free · food available", event: "jeopardy" }
             : { day: "Tue", title: "Gym", meta: "6–7.15pm · flexible", kind: "routine" };
         }
         if (item.decision === "wed") {
+          if (!state.decisions.wed) return item;
           return state.decisions.wed === "loteria"
             ? { day: "Wed", title: publicEvents.loteria.title, meta: "SF · Free with purchase", event: "loteria" }
             : { day: "Wed", title: publicEvents.market.title, meta: "SV · Free · dog friendly", event: "market" };
@@ -373,7 +455,41 @@
         badge.textContent = item.decision && !state.decisions[item.decision] ? "Needs decision" : "Selected";
         slot.append(copy, badge); row.append(day, slot); return row;
       }));
+      renderGoalCoverage(plan);
+      renderImportant(plan);
       renderCalendar(plan);
+    }
+
+    function renderGoalCoverage(plan) {
+      const gymCount = plan.filter(item => item.title === "Gym").length;
+      const tueUnresolved = !state.decisions.tue;
+      const rows = [
+        {
+          label: "Gym · soft weekly target",
+          value: tueUnresolved ? `${gymCount}/3 fixed · Tue choice determines 2/3 or 3/3` : `${gymCount}/3 scheduled`
+        },
+        { label: "Partner-only time · weekly target", value: "1/1 scheduled · Bachata Class" }
+      ];
+      document.querySelector("#goal-coverage").replaceChildren(...rows.map(row => {
+        const li = document.createElement("li");
+        const label = document.createElement("span"); label.textContent = row.label;
+        const value = document.createElement("strong"); value.textContent = row.value;
+        li.append(label, value); return li;
+      }));
+    }
+
+    function renderImportant(plan) {
+      const selectedEventIds = new Set(plan.map(item => item.event).filter(Boolean));
+      const facts = [];
+      if (selectedEventIds.has("pacific")) facts.push("Live Music ft. Pacific Riot · Price unconfirmed.");
+      if (selectedEventIds.has("plaza")) facts.push("Concerts on the Plaza – Phil of Genesis · Price unconfirmed.");
+      if (selectedEventIds.has("jointChiefs")) facts.push("Live Music ft. The Joint Chiefs · Price unconfirmed.");
+      if (selectedEventIds.has("stern")) facts.push("Stern Grove Festival: Public Enemy · End time unconfirmed; a three-hour planning duration is used.");
+      const list = document.querySelector("#important-list");
+      list.replaceChildren(...facts.map(fact => {
+        const li = document.createElement("li"); li.textContent = fact; return li;
+      }));
+      document.querySelector(".important").hidden = facts.length === 0;
     }
 
     function renderDecision() {
@@ -416,11 +532,38 @@
         const heading = document.createElement("strong"); heading.textContent = dayName;
         day.append(heading);
         plan.filter(item => item.day === dayName && !item.decision).forEach(item => {
-          const event = document.createElement("div"); event.className = `cal-event ${item.kind === "routine" ? "routine" : ""}`;
-          event.textContent = item.title; day.append(event);
+          const event = document.createElement("button"); event.className = `cal-event ${item.kind === "routine" ? "routine" : ""}`;
+          event.type = "button";
+          const eventTitle = document.createElement("span"); eventTitle.className = "cal-event-title"; eventTitle.textContent = item.title;
+          event.append(eventTitle);
+          if (item.event) {
+            const action = document.createElement("span"); action.className = "cal-event-action"; action.textContent = "View details";
+            event.append(action);
+            event.setAttribute("aria-label", `View calendar details for ${item.title}`);
+            event.addEventListener("click", () => openCalendarEntry(item.event));
+          } else {
+            event.disabled = true;
+          }
+          day.append(event);
         });
         return day;
       }));
+    }
+
+    function openCalendarEntry(eventId) {
+      const event = publicEvents[eventId];
+      const title = document.querySelector("#drawer-title");
+      const content = document.querySelector("#drawer-content");
+      title.textContent = "Calendar entry details";
+      const sheet = document.createElement("div"); sheet.className = "calendar-entry-sheet";
+      const hero = document.createElement("div"); hero.className = "calendar-entry-hero";
+      hero.innerHTML = `<strong>${event.title}</strong><span>${event.venue}</span>`;
+      const date = document.createElement("div"); date.className = "calendar-entry-row";
+      date.innerHTML = `<strong>${event.date || "Dated weekly plan entry"}</strong><span>${event.time}</span>`;
+      const notes = document.createElement("div"); notes.className = "calendar-entry-notes";
+      notes.innerHTML = `<p><strong>Suggested by Life Orchestration Assistant</strong></p><p>State: Suggested</p><p>Price: ${event.price}</p><p>Dog access: ${event.dogAccess || "Unconfirmed"}</p>${event.dogPolicySource ? `<p>Dog policy evidence: <a href="${event.dogPolicySource}" target="_blank" rel="noreferrer">Open venue policy</a></p>` : ""}<p>Event source: <a href="${event.source}" target="_blank" rel="noreferrer">Open public listing</a></p>`;
+      sheet.append(hero, date, notes); content.replaceChildren(sheet);
+      document.querySelector("#drawer").hidden = false;
     }
 
     function openDrawer(type) {
