@@ -118,6 +118,10 @@
     .event-detail h3 { margin: 0 0 4px; font-size: 16px; }
     .event-detail p { margin: 3px 0; color: var(--muted); font-size: 13px; }
     .event-detail a { color: var(--blue); font-size: 13px; overflow-wrap: anywhere; }
+    .audit-list { margin: 8px 0 0; padding: 0; list-style: none; }
+    .audit-list li { margin: 0 0 10px; font-size: 13px; line-height: 1.35; }
+    .audit-list a { display: block; margin-top: 2px; }
+    .audit-compact li { margin-bottom: 5px; }
     .reason-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
     .reason-tags span { padding: 3px 6px; background: var(--blue-soft); color: #315d86; font-size: 11px; font-weight: 700; }
     .calendar { display: grid; grid-template-columns: repeat(7, minmax(105px, 1fr)); overflow-x: auto; border: 1px solid var(--line); background: var(--line); gap: 1px; }
@@ -384,6 +388,44 @@
       pacific: { title: "Live Music ft. Pacific Riot", time: "1–4pm", venue: "San Pedro Square Market, SJ", price: "Price unconfirmed", source: "https://sanpedrosquaremarket.com/calendar/live-music-ft-pacific-riot-4", reasons: ["local", "live music", "food available"] }
     };
 
+    const discoveryAudit = {
+      candidates: [
+        ["Mon 6–9pm", "Live Music ft. Stan Erhart", "SJ", "Price unconfirmed", "https://sanpedrosquaremarket.com/calendar/n3cbbjljk8ny9k7are9m4xfzzdzkgg"],
+        ["Tue 6–9pm", "Live Music ft. Tony Stead", "SJ", "Price unconfirmed", "https://sanpedrosquaremarket.com/calendar/zdrpgmwr8zmcskwxhf96jcj44xkagg"],
+        ["Tue 7–9pm", "Jeopardy Bar League", "SJ", "Free", "https://sjdowntown.com/event/jeopardy-bar-league/2026-08-11/"],
+        ["Wed 6–8pm", "Loteria Game Night (Mexican Bingo)", "SF", "Free with food or drink purchase", "https://www.sfstation.com/loteria-game-night-mexican-bingo-at-tacolicious-e15766677"],
+        ["Wed 6–8.30pm", "Summer Series Music + Market", "SV", "Free", "https://www.sunnyvale.ca.gov/Home/Components/Calendar/Event/12326/19?curm=8&cury=2026"],
+        ["Thu 5–9pm", "Gordon Biersch Night Market", "SJ", "Free", "https://sf.funcheap.com/san-joses-gordon-biersch-night-market-16/"],
+        ["Thu 8pm", "Troy Bond", "SJ", "From $51", "https://improv.com/comic/troy%20bond/"],
+        ["Thu 8pm", "Willie Barcena", "SV", "Price unconfirmed", "https://rooster-t-feathers.seatengine-sites.com/events/126129"],
+        ["Fri 6–9pm", "Live Music ft. The Joint Chiefs", "SJ", "Price unconfirmed", "https://sanpedrosquaremarket.com/calendar/live-music-ft-the-joint-chiefs-1"],
+        ["Fri 6–7.30pm", "Concerts on the Plaza – Phil of Genesis", "MV", "Price unconfirmed", "https://www.mountainview.gov/our-city/departments/community-services/special-events/concerts-on-the-plaza"],
+        ["Fri 6.30–8pm", "Concerts in the Park – Aja Vu", "SC", "Free", "https://www.discoversantaclara.org/event/city-of-santa-clara-concerts-in-the-park-2026-08-14/"],
+        ["Fri 7–10.30pm", "Evening of Cultural Arts – New Moon on Monday", "SV", "Price unconfirmed", "https://www.sunnyvale.ca.gov/Home/Components/Calendar/Event/12497/19?curm=8&cury=2026"],
+        ["Fri 7.30pm", "Troy Bond", "SJ", "From $50", "https://improv.com/comic/troy%20bond/"],
+        ["Sat 1–4pm", "Live Music ft. Stevie B Band", "SJ", "Price unconfirmed", "https://sanpedrosquaremarket.com/calendar/live-music-ft-stevie-b-band-1"],
+        ["Sat 2–4.30pm", "Helado Negro + Reyna Tropical", "SF", "Free", "https://www.sfstation.com/yerba-buena-gardens-festival-2026-e1024101"],
+        ["Sat 2–5pm", "Stern Grove Festival: Public Enemy", "SF", "Free with RSVP", "https://www.sfstation.com/2026-stern-grove-festival-e2422484"],
+        ["Sat 4–8pm", "Heart of the Richmond Night Market", "SF", "Free with RSVP", "https://www.sfstation.com/heart-of-the-richmond-night-market-e15770920"],
+        ["Sat 6–9pm", "Live Music ft. Jackie Turner & Friends", "SJ", "Price unconfirmed", "https://sanpedrosquaremarket.com/calendar/6dykbkchzmkyrjitmj6hvqbal62yro"],
+        ["Sat 7pm", "Jay Jurden", "SJ", "From $81", "https://improv.com/comic/jay%20jurden/"],
+        ["Sat 9.30pm", "Jay Jurden", "SJ", "From $64", "https://improv.com/comic/jay%20jurden/"],
+        ["Sun 1–4pm", "Live Music ft. Pacific Riot", "SJ", "Price unconfirmed", "https://sanpedrosquaremarket.com/calendar/live-music-ft-pacific-riot-4"],
+        ["Sun 1–4pm", "Bay Area International Deaf Dance Festival", "SF", "Free with RSVP", "https://www.sfstation.com/bay-area-international-deaf-dance-festival-e2480420"]
+      ],
+      partial: [
+        "San Pedro Square Market listings: price unconfirmed where the source publishes no price.",
+        "Troy Bond, Jay Jurden, Willie Barcena, and Stern Grove: end time unconfirmed; a disclosed provisional duration is used for feasibility.",
+        "Concerts on the Plaza and New Moon on Monday: price unconfirmed."
+      ],
+      exclusions: [
+        "Julian McCullough / Open Mic at SJ Improv: same venue and start time, but titles disagree.",
+        "Surf Swap at Secondhand Saturdays: excluded by an explicit dislike of surf events.",
+        "One candidate was infeasible without leaving the synthetic office before the normal work boundary.",
+        "Two future-horizon festival listings fall outside this dated planning week."
+      ]
+    };
+
     const basePlan = [
       { day: "Mon", title: "Bachata Class", meta: "8–10pm · MV · standing option", kind: "routine" },
       { day: "Tue", title: "Gym OR Jeopardy Bar League", meta: "Soft fitness target versus a strong local event", decision: "tue" },
@@ -581,13 +623,31 @@
         }));
       } else if (type === "discovery") {
         title.textContent = "Discovery details";
-        const intro = document.createElement("div"); intro.className = "event-detail";
-        intro.innerHTML = `<h3>Source coverage</h3><p>12 of 21 configured sources are represented in this dated snapshot. Two sources are partial; failures are disclosed rather than silently skipped.</p><p>Event listings are normalized, corroborated where possible, deduplicated, and retained with their public source links.</p>`;
+        const attention = document.createElement("div"); attention.className = "event-detail";
+        attention.innerHTML = `<h3>Needs attention</h3><ul class="audit-list audit-compact"><li><strong>SJ Improv:</strong> partial — end times require a disclosed provisional duration.</li><li><strong>Rooster T. Feathers:</strong> partial — price and end time are unconfirmed.</li><li><strong>9 target sources</strong> are not represented in this dated snapshot.</li></ul>`;
+        const funnel = document.createElement("div"); funnel.className = "event-detail";
+        funnel.innerHTML = `<h3>Event funnel</h3><p><strong>27 discovered · 22 schedule-ready · 0 blocked for missing details · 5 excluded</strong></p><p>0 duplicate groups · 1 conflict group</p>`;
+        const ready = document.createElement("div"); ready.className = "event-detail";
+        const readyHeading = document.createElement("h3"); readyHeading.textContent = "Schedule-ready candidates";
+        const readyList = document.createElement("ul"); readyList.className = "audit-list";
+        discoveryAudit.candidates.forEach(([when, eventTitle, city, price, url]) => {
+          const li = document.createElement("li");
+          const summary = document.createElement("span"); summary.textContent = `${when} · ${eventTitle} · ${city} · ${price}`;
+          const link = document.createElement("a"); link.href = url; link.target = "_blank"; link.rel = "noreferrer"; link.textContent = "Open public listing";
+          li.append(summary, link); readyList.append(li);
+        });
+        ready.append(readyHeading, readyList);
+        const partial = document.createElement("div"); partial.className = "event-detail";
+        partial.innerHTML = `<h3>Partial fields disclosed</h3><ul class="audit-list audit-compact">${discoveryAudit.partial.map(item => `<li>${item}</li>`).join("")}</ul>`;
+        const excluded = document.createElement("div"); excluded.className = "event-detail";
+        excluded.innerHTML = `<h3>Conflicts and exclusions</h3><ul class="audit-list audit-compact">${discoveryAudit.exclusions.map(item => `<li>${item}</li>`).join("")}</ul>`;
         const route = document.createElement("div"); route.className = "event-detail";
         route.innerHTML = `<h3>Static route evidence</h3><p><strong>Demo limitation:</strong> these are stored outputs from the tested routing scenario, not live Google Routes calls in this public build.</p><p><strong>Jeopardy Bar League:</strong> ${publicEvents.jeopardy.routeEvidence}</p><p><strong>Summer Series Music + Market:</strong> ${publicEvents.market.routeEvidence}</p><p><strong>Loteria Game Night:</strong> ${publicEvents.loteria.routeEvidence}</p>`;
+        const sources = document.createElement("div"); sources.className = "event-detail";
+        sources.innerHTML = `<h3>Successful sources (10)</h3><p>San Pedro Square Market, SeatGeek, SF Station, The SF Peninsula, Ticketmaster, Funcheap, City of SV Events Calendar, SJ Downtown, Discover SC, and City of MV Events Calendar.</p>`;
         const boundary = document.createElement("div"); boundary.className = "event-detail";
         boundary.innerHTML = `<h3>Evidence boundary</h3><p>Public listing facts and static route calculations are separate evidence types. The orchestrator combines them only after extraction and validation.</p>`;
-        content.replaceChildren(intro, route, boundary);
+        content.replaceChildren(attention, funnel, ready, partial, excluded, route, sources, boundary);
       } else {
         title.textContent = "Close calls";
         content.innerHTML = "";
