@@ -281,6 +281,7 @@
 
           <div class="actions">
             <button class="button secondary" data-drawer="events">View event details</button>
+            <button class="button secondary" data-drawer="discovery">Discovery details</button>
             <button class="button secondary" data-drawer="close-calls" id="close-calls-button" disabled>Review close calls</button>
             <button class="button approve" id="approve-button" disabled>Approve for calendar</button>
           </div>
@@ -371,9 +372,9 @@
 
   <script>
     const publicEvents = {
-      market: { title: "Summer Series Music + Market", time: "6–8.30pm", venue: "Downtown SV", price: "Free", source: "https://www.sunnyvale.ca.gov/Home/Components/Calendar/Event/12326/19?curm=8&cury=2026", reasons: ["local", "food available", "dog friendly", "seasonal"] },
-      loteria: { title: "Loteria Game Night (Mexican Bingo)", time: "6–8pm", venue: "Tacolicious Marina, SF", price: "Free with food or drink purchase", source: "https://www.sfstation.com/loteria-game-night-mexican-bingo-at-tacolicious-e15766677", reasons: ["distinctive concept", "food available", "social fit"] },
-      jeopardy: { title: "Jeopardy Bar League", time: "7–9pm", venue: "San Pedro Square Market, SJ", price: "Free", source: "https://sjdowntown.com/event/jeopardy-bar-league/2026-08-11/", reasons: ["games", "food available", "local"] },
+      market: { title: "Summer Series Music + Market", time: "6–8.30pm", venue: "Downtown SV", price: "Free", dogAccess: "Dog friendly", routeEvidence: "Synthetic Cupertino office → SV home: 14m; pick up dog; home ↔ event: 3m walk each way.", source: "https://www.sunnyvale.ca.gov/Home/Components/Calendar/Event/12326/19?curm=8&cury=2026", reasons: ["local", "food available", "dog friendly", "seasonal"] },
+      loteria: { title: "Loteria Game Night (Mexican Bingo)", time: "6–8pm", venue: "Tacolicious Marina, SF", price: "Free with food or drink purchase", dogAccess: "Unconfirmed", routeEvidence: "Synthetic Cupertino office → event: 83m; event → SV home: 61m; leave office by 4.37pm.", source: "https://www.sfstation.com/loteria-game-night-mexican-bingo-at-tacolicious-e15766677", reasons: ["distinctive concept", "food available", "social fit"] },
+      jeopardy: { title: "Jeopardy Bar League", time: "7–9pm", venue: "San Pedro Square Market, SJ", price: "Free", dogAccess: "Unconfirmed", routeEvidence: "Synthetic Cupertino office → SV home: 12m; dog stop: 30m; home → event: 18m; event → home: 18m.", source: "https://sjdowntown.com/event/jeopardy-bar-league/2026-08-11/", reasons: ["games", "food available", "local"] },
       nightMarket: { title: "Gordon Biersch Night Market", date: "Thu, Aug 13, 2026", time: "5–9pm", venue: "Gordon Biersch Brewery, SJ", price: "Free", dogAccess: "Unconfirmed", dogPolicySource: "https://www.gordonbiersch.com/series/gordon-biersch-night-market/", source: "https://sf.funcheap.com/san-joses-gordon-biersch-night-market-16/", reasons: ["night market", "food available", "seasonal"] },
       plaza: { title: "Concerts on the Plaza – Phil of Genesis", time: "6–7.30pm", venue: "Civic Center Plaza, MV", price: "Price unconfirmed", source: "https://www.mountainview.gov/our-city/departments/community-services/special-events/concerts-on-the-plaza", reasons: ["local", "live music", "easy commute"] },
       ajaVu: { title: "Concerts in the Park – Aja Vu", time: "6.30–8pm", venue: "Live Oak Park, SC", price: "Free", source: "https://www.discoversantaclara.org/event/city-of-santa-clara-concerts-in-the-park-2026-08-14/", reasons: ["free", "live music", "park setting"] },
@@ -400,14 +401,14 @@
         id: "tue", label: "Tue evening", prompt: "Choosing Jeopardy leaves Gym at 2/3 this week.",
         options: [
           { id: "gym", title: "Keep Gym", meta: "6–7.15pm · flexible · preserves Gym 3/3" },
-          { id: "jeopardy", title: "Choose Jeopardy Bar League", meta: "7–9pm · SJ · Free · food available" }
+          { id: "jeopardy", title: "Choose Jeopardy Bar League", meta: "7–9pm · SJ · Static route: 12m office→home + 30m dog stop + 18m each way" }
         ]
       },
       {
         id: "wed", label: "Wed evening", prompt: "The SF option requires leaving the synthetic office by 4.37pm.",
         options: [
-          { id: "market", title: "Keep Summer Series Music + Market", meta: "6–8.30pm · SV · Free · dog friendly" },
-          { id: "loteria", title: "Choose Loteria Game Night", meta: "6–8pm · SF · 83m office-to-event route" }
+          { id: "market", title: "Keep Summer Series Music + Market", meta: "6–8.30pm · SV · Static route: 14m office→home + 3m walk each way with dog" },
+          { id: "loteria", title: "Choose Loteria Game Night", meta: "6–8pm · SF · Static route: 83m office→event + 61m event→home" }
         ]
       }
     ];
@@ -561,7 +562,7 @@
       const date = document.createElement("div"); date.className = "calendar-entry-row";
       date.innerHTML = `<strong>${event.date || "Dated weekly plan entry"}</strong><span>${event.time}</span>`;
       const notes = document.createElement("div"); notes.className = "calendar-entry-notes";
-      notes.innerHTML = `<p><strong>Suggested by Life Orchestration Assistant</strong></p><p>State: Suggested</p><p>Price: ${event.price}</p><p>Dog access: ${event.dogAccess || "Unconfirmed"}</p>${event.dogPolicySource ? `<p>Dog policy evidence: <a href="${event.dogPolicySource}" target="_blank" rel="noreferrer">Open venue policy</a></p>` : ""}<p>Event source: <a href="${event.source}" target="_blank" rel="noreferrer">Open public listing</a></p>`;
+      notes.innerHTML = `<p><strong>Suggested by Life Orchestration Assistant</strong></p><p>State: Suggested</p><p>Price: ${event.price}</p><p>Dog access: ${event.dogAccess || "Unconfirmed"}</p>${event.routeEvidence ? `<p><strong>Static route evidence:</strong> ${event.routeEvidence}</p>` : ""}${event.dogPolicySource ? `<p>Dog policy evidence: <a href="${event.dogPolicySource}" target="_blank" rel="noreferrer">Open venue policy</a></p>` : ""}<p>Event source: <a href="${event.source}" target="_blank" rel="noreferrer">Open public listing</a></p>`;
       sheet.append(hero, date, notes); content.replaceChildren(sheet);
       document.querySelector("#drawer").hidden = false;
     }
@@ -575,9 +576,18 @@
         content.replaceChildren(...finalPlan().filter(item => item.event).map(item => {
           const event = publicEvents[item.event];
           const detail = document.createElement("div"); detail.className = "event-detail";
-          detail.innerHTML = `<h3>${event.title}</h3><p>${item.day} · ${event.time} · ${event.venue}</p><p>${event.price}</p><a href="${event.source}" target="_blank" rel="noreferrer">Open public source</a><div class="reason-tags">${event.reasons.map(reason => `<span>${reason}</span>`).join("")}</div>`;
+          detail.innerHTML = `<h3>${event.title}</h3><p>${item.day} · ${event.time} · ${event.venue}</p><p>${event.price}</p>${event.routeEvidence ? `<p><strong>Static route evidence:</strong> ${event.routeEvidence}</p>` : ""}<a href="${event.source}" target="_blank" rel="noreferrer">Open public source</a><div class="reason-tags">${event.reasons.map(reason => `<span>${reason}</span>`).join("")}</div>`;
           return detail;
         }));
+      } else if (type === "discovery") {
+        title.textContent = "Discovery details";
+        const intro = document.createElement("div"); intro.className = "event-detail";
+        intro.innerHTML = `<h3>Source coverage</h3><p>12 of 21 configured sources are represented in this dated snapshot. Two sources are partial; failures are disclosed rather than silently skipped.</p><p>Event listings are normalized, corroborated where possible, deduplicated, and retained with their public source links.</p>`;
+        const route = document.createElement("div"); route.className = "event-detail";
+        route.innerHTML = `<h3>Static route evidence</h3><p><strong>Demo limitation:</strong> these are stored outputs from the tested routing scenario, not live Google Routes calls in this public build.</p><p><strong>Jeopardy Bar League:</strong> ${publicEvents.jeopardy.routeEvidence}</p><p><strong>Summer Series Music + Market:</strong> ${publicEvents.market.routeEvidence}</p><p><strong>Loteria Game Night:</strong> ${publicEvents.loteria.routeEvidence}</p>`;
+        const boundary = document.createElement("div"); boundary.className = "event-detail";
+        boundary.innerHTML = `<h3>Evidence boundary</h3><p>Public listing facts and static route calculations are separate evidence types. The orchestrator combines them only after extraction and validation.</p>`;
+        content.replaceChildren(intro, route, boundary);
       } else {
         title.textContent = "Close calls";
         content.innerHTML = "";
