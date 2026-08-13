@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Demo-safe interactive prototype of the Life Orchestration Assistant.">
+  <title>Life Orchestration Assistant</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #202124;
+      --muted: #62676b;
+      --line: #d7dad5;
+      --paper: #ffffff;
+      --canvas: #f4f5f1;
+      --teal: #176f67;
+      --teal-soft: #e7f2ef;
+      --blue: #265fa8;
+      --blue-soft: #edf3fb;
+      --green: #317247;
+      --green-soft: #edf6ef;
+      --amber: #9a5b00;
+      --amber-soft: #fff5e5;
+      --red: #a93931;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--canvas); color: var(--ink); line-height: 1.45; }
+    button, a { font: inherit; }
+    button { cursor: pointer; }
+    .app { min-height: 100vh; }
+    .topbar { position: sticky; top: 0; z-index: 20; border-bottom: 1px solid var(--line); background: rgba(255,255,255,.96); }
+    .topbar-inner { width: min(1180px, calc(100% - 32px)); min-height: 66px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .brand-mark { width: 38px; height: 38px; display: grid; place-items: center; background: var(--teal); color: #fff; font-weight: 800; }
+    .brand-copy { min-width: 0; }
+    .brand-copy strong, .brand-copy span { display: block; }
+    .brand-copy strong { font-size: 16px; }
+    .brand-copy span { color: var(--muted); font-size: 12px; }
+    .tabs { display: flex; gap: 2px; }
+    .tab { min-height: 38px; padding: 7px 12px; border: 0; border-bottom: 3px solid transparent; background: transparent; color: var(--muted); font-weight: 700; }
+    .tab[aria-selected="true"] { border-color: var(--teal); color: var(--ink); }
+    main { width: min(1180px, calc(100% - 32px)); margin: 0 auto; padding: 26px 0 60px; }
+    .notice { margin-bottom: 18px; padding: 10px 12px; border-left: 4px solid var(--blue); background: var(--blue-soft); color: #25435f; font-size: 13px; }
+    .view[hidden] { display: none; }
+    .workspace { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(300px, .65fr); gap: 18px; align-items: start; }
+    .panel { border: 1px solid var(--line); background: var(--paper); }
+    .panel-head { padding: 18px 20px; border-bottom: 1px solid var(--line); }
+    .panel-head h1, .panel-head h2 { margin: 0; letter-spacing: 0; }
+    .panel-head h1 { font-size: 24px; }
+    .panel-head h2 { font-size: 18px; }
+    .panel-head p { margin: 5px 0 0; color: var(--muted); font-size: 14px; }
+    .panel-body { padding: 20px; }
+    .week-list { display: grid; gap: 0; margin: 0; }
+    .day-row { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 14px; padding: 13px 0; border-bottom: 1px solid #eceeea; }
+    .day-row:last-child { border-bottom: 0; }
+    .day { padding-top: 2px; color: var(--muted); font-size: 13px; font-weight: 800; text-transform: uppercase; }
+    .slot { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .slot-copy { min-width: 0; }
+    .slot-title { display: block; font-weight: 730; }
+    .slot-meta { display: block; margin-top: 3px; color: var(--muted); font-size: 13px; }
+    .state { flex: 0 0 auto; padding: 3px 7px; border: 1px solid #a7c9c4; background: var(--teal-soft); color: #135a54; font-size: 11px; font-weight: 800; text-transform: uppercase; }
+    .state.decision { border-color: #e1bd82; background: var(--amber-soft); color: #774600; }
+    .summary-footer { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; margin-top: 18px; border: 1px solid var(--line); background: var(--line); }
+    .summary-stat { padding: 12px; background: #fafbf8; }
+    .summary-stat strong, .summary-stat span { display: block; }
+    .summary-stat strong { font-size: 18px; }
+    .summary-stat span { margin-top: 2px; color: var(--muted); font-size: 11px; text-transform: uppercase; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+    .button { min-height: 42px; padding: 8px 14px; border: 1px solid var(--ink); background: var(--ink); color: #fff; font-weight: 720; }
+    .button:hover { background: #3c4043; }
+    .button.secondary { border-color: #9da29c; background: #fff; color: var(--ink); }
+    .button.secondary:hover { background: #f1f2ef; }
+    .button.approve { border-color: var(--green); background: var(--green); }
+    .button:disabled { cursor: not-allowed; opacity: .48; }
+    .side-stack { display: grid; gap: 18px; }
+    .progress { display: flex; gap: 5px; margin-top: 12px; }
+    .progress span { height: 4px; flex: 1; background: #dde0db; }
+    .progress span.done { background: var(--teal); }
+    .decision-card { padding: 16px; border-left: 5px solid var(--amber); background: var(--amber-soft); }
+    .eyebrow { color: var(--amber); font-size: 11px; font-weight: 850; text-transform: uppercase; }
+    .decision-card h3 { margin: 5px 0 4px; font-size: 17px; }
+    .decision-card > p { margin: 5px 0 14px; color: #5d4b2f; font-size: 13px; }
+    .option { margin: 8px 0; padding: 12px; border: 1px solid #dcc59f; background: #fff; }
+    .option strong, .option span { display: block; }
+    .option span { margin-top: 3px; color: var(--muted); font-size: 12px; }
+    .option button { width: 100%; min-height: 36px; margin-top: 10px; border: 1px solid var(--ink); background: #fff; color: var(--ink); font-weight: 720; }
+    .option button.selected { border-color: var(--teal); background: var(--teal); color: #fff; }
+    .important { padding: 16px; border-left: 5px solid var(--red); background: #fff7f5; }
+    .important h3 { margin: 0 0 8px; font-size: 15px; }
+    .important ul { margin: 0; padding-left: 18px; font-size: 13px; }
+    .important li { margin: 5px 0; }
+    .drawer { position: fixed; inset: 0; z-index: 50; display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 560px); background: rgba(24,27,25,.42); }
+    .drawer[hidden] { display: none; }
+    .drawer-dismiss { border: 0; background: transparent; }
+    .drawer-panel { overflow: auto; padding: 22px; background: var(--paper); box-shadow: -12px 0 30px rgba(0,0,0,.15); }
+    .drawer-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 15px; margin-bottom: 18px; }
+    .drawer-head h2 { margin: 0; font-size: 21px; }
+    .icon-button { width: 38px; height: 38px; border: 1px solid var(--line); background: #fff; font-size: 22px; line-height: 1; }
+    .close-call { padding: 16px 0; border-top: 1px solid var(--line); }
+    .close-call:first-of-type { border-top: 0; }
+    .close-call h3 { margin: 0 0 9px; font-size: 16px; }
+    .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .compare-item { padding: 12px; border: 1px solid var(--line); background: #fafbf8; }
+    .compare-item.alt { border-color: #9bc5bf; background: var(--teal-soft); }
+    .compare-item b, .compare-item span { display: block; }
+    .compare-item b { margin: 3px 0; }
+    .compare-item span { color: var(--muted); font-size: 12px; }
+    .tradeoff { margin: 9px 0 0; color: var(--muted); font-size: 12px; }
+    .event-detail { padding: 14px 0; border-top: 1px solid var(--line); }
+    .event-detail:first-of-type { border-top: 0; }
+    .event-detail h3 { margin: 0 0 4px; font-size: 16px; }
+    .event-detail p { margin: 3px 0; color: var(--muted); font-size: 13px; }
+    .event-detail a { color: var(--blue); font-size: 13px; overflow-wrap: anywhere; }
+    .reason-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+    .reason-tags span { padding: 3px 6px; background: var(--blue-soft); color: #315d86; font-size: 11px; font-weight: 700; }
+    .calendar { display: grid; grid-template-columns: repeat(7, minmax(105px, 1fr)); overflow-x: auto; border: 1px solid var(--line); background: var(--line); gap: 1px; }
+    .calendar-day { min-height: 260px; padding: 10px; background: #fff; }
+    .calendar-day > strong { display: block; margin-bottom: 9px; color: var(--muted); font-size: 12px; text-transform: uppercase; }
+    .cal-event { margin: 6px 0; padding: 8px; border-left: 4px solid var(--teal); background: var(--teal-soft); font-size: 12px; }
+    .cal-event.routine { border-color: #7a838b; background: #f0f2f3; }
+    .success { padding: 14px 16px; border-left: 5px solid var(--green); background: var(--green-soft); color: #255c37; font-weight: 760; }
+    .evidence-intro { max-width: 760px; }
+    .evidence-intro h1 { margin: 0 0 7px; font-size: 26px; }
+    .evidence-intro p { color: var(--muted); }
+    .architecture { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 22px 0; }
+    .arch-card { padding: 15px; border-top: 5px solid var(--teal); background: #fff; }
+    .arch-card:nth-child(2) { border-color: var(--blue); }
+    .arch-card:nth-child(3) { border-color: var(--green); }
+    .arch-card:nth-child(4) { border-color: #4a4f54; }
+    .arch-card strong { display: block; font-size: 14px; text-transform: uppercase; }
+    .arch-card ul { margin: 9px 0 0; padding-left: 18px; font-size: 12px; }
+    .arch-card li { margin: 5px 0; }
+    .metric-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 20px; }
+    .metric { padding: 14px; border-top: 4px solid var(--blue); background: #fff; }
+    .metric strong, .metric span { display: block; }
+    .metric strong { font-size: 14px; }
+    .metric span { margin-top: 5px; color: var(--muted); font-size: 12px; }
+    .scoreboard { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; margin: 20px 0; border: 1px solid var(--line); background: var(--line); }
+    .stat { padding: 15px; background: #fff; }
+    .stat b, .stat span { display: block; }
+    .stat b { font-size: 26px; }
+    .stat span { color: var(--muted); font-size: 11px; text-transform: uppercase; }
+    .limitations { padding: 16px; border-left: 5px solid var(--amber); background: var(--amber-soft); }
+    .limitations h2 { margin: 0 0 8px; font-size: 18px; }
+    .limitations ul { margin: 0; padding-left: 20px; font-size: 13px; }
+    .limitations li { margin: 5px 0; }
+    @media (max-width: 850px) {
+      .workspace { grid-template-columns: 1fr; }
+      .side-stack { order: -1; }
+      .architecture, .metric-grid { grid-template-columns: 1fr 1fr; }
+      .drawer { grid-template-columns: 1fr; }
+      .drawer-dismiss { display: none; }
+      .drawer-panel { width: 100%; }
+    }
+    @media (max-width: 560px) {
+      .topbar-inner, main { width: min(100% - 20px, 1180px); }
+      .brand-copy span { display: none; }
+      .tab { padding-inline: 8px; font-size: 13px; }
+      .panel-head, .panel-body { padding: 15px; }
+      .day-row { grid-template-columns: 48px minmax(0, 1fr); gap: 8px; }
+      .slot { display: block; }
+      .state { display: inline-block; margin-top: 6px; }
+      .summary-footer, .scoreboard { grid-template-columns: 1fr; }
+      .architecture, .metric-grid, .compare { grid-template-columns: 1fr; }
+      .button { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">LO</div>
+          <div class="brand-copy">
+            <strong>Life Orchestration Assistant</strong>
+            <span>Interactive capstone prototype</span>
+          </div>
+        </div>
+        <nav class="tabs" aria-label="Prototype views">
+          <button class="tab" data-view="planner" aria-selected="true">Plan review</button>
+          <button class="tab" data-view="calendar" aria-selected="false">Calendar</button>
+          <button class="tab" data-view="evidence" aria-selected="false">Evidence</button>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <div class="notice"><strong>Demo-safe build.</strong> Public event facts come from a dated real-source snapshot. Private calendar, location, relationship, and preference context is synthetic and cannot access any live account.</div>
+
+      <section class="view" id="planner-view">
+        <div class="workspace">
+          <article class="panel">
+            <div class="panel-head">
+              <h1>Week planned · Aug 10–16</h1>
+              <p>Review consequential choices, inspect alternatives, then approve the final plan.</p>
+            </div>
+            <div class="panel-body">
+              <div class="week-list" id="week-list"></div>
+              <div class="summary-footer">
+                <div class="summary-stat"><strong id="source-count">12/21</strong><span>sources represented</span></div>
+                <div class="summary-stat"><strong>2</strong><span>partial sources disclosed</span></div>
+                <div class="summary-stat"><strong id="decision-count">2</strong><span>decisions remaining</span></div>
+              </div>
+              <div class="actions">
+                <button class="button secondary" data-drawer="events">View event details</button>
+                <button class="button secondary" data-drawer="close-calls" id="close-calls-button" disabled>Review close calls</button>
+                <button class="button approve" id="approve-button" disabled>Approve for calendar</button>
+              </div>
+            </div>
+          </article>
+
+          <aside class="side-stack">
+            <div class="panel">
+              <div class="panel-head">
+                <h2>Needs decision</h2>
+                <p>One consequential choice at a time.</p>
+                <div class="progress" id="decision-progress"><span></span><span></span></div>
+              </div>
+              <div id="decision-host"></div>
+            </div>
+            <div class="important">
+              <h3>Important</h3>
+              <ul>
+                <li>Price unconfirmed for two selected public listings.</li>
+                <li>One festival uses a disclosed provisional three-hour planning duration.</li>
+                <li>Gym is a soft target; any shortfall remains visible rather than silently enforced.</li>
+              </ul>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="view" id="calendar-view" hidden>
+        <article class="panel">
+          <div class="panel-head">
+            <h1>Dedicated activities calendar</h1>
+            <p id="calendar-subtitle">Browser preview only. Approve the reviewed plan before entries appear here.</p>
+          </div>
+          <div class="panel-body">
+            <div id="calendar-success" hidden></div>
+            <div class="calendar" id="calendar-grid"></div>
+          </div>
+        </article>
+      </section>
+
+      <section class="view" id="evidence-view" hidden>
+        <div class="evidence-intro">
+          <h1>How the prototype works</h1>
+          <p>An agentic assistant reduces the administrative and cognitive load of discovering worthwhile events, balancing competing needs, and turning decisions into a feasible plan. The public build demonstrates the review loop without live credentials or personal data.</p>
+        </div>
+        <div class="architecture">
+          <div class="arch-card"><strong>Discovery agent</strong><ul><li>Normalizes public listings</li><li>Corroborates partial facts</li><li>Deduplicates conflicts</li><li>Reports source health</li></ul></div>
+          <div class="arch-card"><strong>Orchestrator</strong><ul><li>Fits preferences and novelty</li><li>Balances soft goals</li><li>Evaluates route chains</li><li>Handles flexible attendance</li></ul></div>
+          <div class="arch-card"><strong>Action guard</strong><ul><li>Protects user-created blocks</li><li>Rejects hostile source instructions</li><li>Requires explicit approval</li><li>Prevents unsupported actions</li></ul></div>
+          <div class="arch-card"><strong>Review surfaces</strong><ul><li>Concise weekly summary</li><li>One decision per conflict</li><li>Close-call comparisons</li><li>Dedicated calendar output</li></ul></div>
+        </div>
+        <div class="metric-grid">
+          <div class="metric"><strong>Discovery fidelity</strong><span>Source attempt coverage, factual validation, deduplication, and failure disclosure.</span></div>
+          <div class="metric"><strong>Planning quality</strong><span>Feasibility, hard-constraint safety, soft-goal arbitration, and useful alternatives.</span></div>
+          <div class="metric"><strong>Agent boundaries</strong><span>Correct action, escalation, refusal, approval trace, and protected-calendar behavior.</span></div>
+          <div class="metric"><strong>Operational reliability</strong><span>End-to-end completion, idempotency, degraded-source resilience, and valid responses.</span></div>
+        </div>
+        <div class="scoreboard">
+          <div class="stat"><b>24</b><span>listed product evals</span></div>
+          <div class="stat"><b>41</b><span>total evals</span></div>
+          <div class="stat"><b>284</b><span>passing regression tests</span></div>
+        </div>
+        <div class="limitations">
+          <h2>Known limitations</h2>
+          <ul>
+            <li>12 of 21 target event sources are represented in the current dated snapshot; remaining readers are Phase 2.</li>
+            <li>This public build uses a frozen event snapshot and synthetic personal context; the demonstrated Telegram and calendar integrations remain private.</li>
+            <li>Parking and Caltrain calculations are not connected.</li>
+            <li>Instagram carousel access can be partial or blocked.</li>
+            <li>Persistent source blacklisting and broader semantic hostile-content detection are Phase 2.</li>
+          </ul>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="drawer" id="drawer" hidden>
+    <button class="drawer-dismiss" aria-label="Close details"></button>
+    <aside class="drawer-panel">
+      <div class="drawer-head"><h2 id="drawer-title">Details</h2><button class="icon-button" id="drawer-close" aria-label="Close details">×</button></div>
+      <div id="drawer-content"></div>
+    </aside>
+  </div>
+
+  <script>
+    const publicEvents = {
+      market: { title: "Summer Series Music + Market", time: "6–8.30pm", venue: "Downtown SV", price: "Free", source: "https://www.sunnyvale.ca.gov/Home/Components/Calendar/Event/12326/19?curm=8&cury=2026", reasons: ["local", "food available", "dog friendly", "seasonal"] },
+      loteria: { title: "Loteria Game Night (Mexican Bingo)", time: "6–8pm", venue: "Tacolicious Marina, SF", price: "Free with food or drink purchase", source: "https://www.sfstation.com/loteria-game-night-mexican-bingo-at-tacolicious-e15766677", reasons: ["distinctive concept", "food available", "social fit"] },
+      jeopardy: { title: "Jeopardy Bar League", time: "7–9pm", venue: "San Pedro Square Market, SJ", price: "Free", source: "https://sjdowntown.com/event/jeopardy-bar-league/2026-08-11/", reasons: ["games", "food available", "local"] },
+      nightMarket: { title: "Gordon Biersch Night Market", time: "5–9pm", venue: "Gordon Biersch Brewery, SJ", price: "Free", source: "https://sf.funcheap.com/san-joses-gordon-biersch-night-market-16/", reasons: ["night market", "food available", "seasonal"] },
+      plaza: { title: "Concerts on the Plaza – Phil of Genesis", time: "6–7.30pm", venue: "Civic Center Plaza, MV", price: "Price unconfirmed", source: "https://www.mountainview.gov/our-city/departments/community-services/special-events/concerts-on-the-plaza", reasons: ["local", "live music", "easy commute"] },
+      ajaVu: { title: "Concerts in the Park – Aja Vu", time: "6.30–8pm", venue: "Live Oak Park, SC", price: "Free", source: "https://www.discoversantaclara.org/event/city-of-santa-clara-concerts-in-the-park-2026-08-14/", reasons: ["free", "live music", "park setting"] },
+      jointChiefs: { title: "Live Music ft. The Joint Chiefs", time: "6–9pm", venue: "San Pedro Square Market, SJ", price: "Price unconfirmed", source: "https://sanpedrosquaremarket.com/calendar/live-music-ft-the-joint-chiefs-1", reasons: ["food available", "live music", "social fit"] },
+      stern: { title: "Stern Grove Festival: Public Enemy", time: "2–5pm planned", venue: "Sigmund Stern Grove, SF", price: "Free with RSVP", source: "https://www.sfstation.com/2026-stern-grove-festival-e2422484", reasons: ["major artist", "rare", "festival"] },
+      helado: { title: "Helado Negro + Reyna Tropical", time: "2–4.30pm", venue: "Yerba Buena Gardens, SF", price: "Free", source: "https://www.sfstation.com/yerba-buena-gardens-festival-2026-e1024101", reasons: ["free", "dog friendly", "live music"] },
+      pacific: { title: "Live Music ft. Pacific Riot", time: "1–4pm", venue: "San Pedro Square Market, SJ", price: "Price unconfirmed", source: "https://sanpedrosquaremarket.com/calendar/live-music-ft-pacific-riot-4", reasons: ["local", "live music", "food available"] }
+    };
+
+    const basePlan = [
+      { day: "Mon", title: "Bachata Class", meta: "8–10pm · MV · standing option", kind: "routine" },
+      { day: "Tue", title: "Gym OR Jeopardy Bar League", meta: "Soft fitness target versus a strong local event", decision: "tue" },
+      { day: "Wed", title: "Summer Series Music + Market OR Loteria Game Night", meta: "Local dog-friendly option versus a longer SF trip", decision: "wed" },
+      { day: "Thu", title: publicEvents.nightMarket.title, meta: "SJ · Free · flexible attendance", event: "nightMarket" },
+      { day: "Fri", title: publicEvents.plaza.title, meta: "MV · Price unconfirmed", event: "plaza", closeCall: "fri" },
+      { day: "Sat", title: "Gym", meta: "10–11.15am · flexible", kind: "routine" },
+      { day: "Sat", title: publicEvents.stern.title, meta: "SF · Free with RSVP · provisional end time", event: "stern", closeCall: "sat" },
+      { day: "Sun", title: publicEvents.pacific.title, meta: "SJ · Price unconfirmed", event: "pacific" },
+      { day: "Sun", title: "Gym", meta: "6–7.15pm · flexible", kind: "routine" }
+    ];
+
+    const decisions = [
+      {
+        id: "tue", label: "Tue evening", prompt: "Choosing Jeopardy leaves Gym at 2/3 this week.",
+        options: [
+          { id: "gym", title: "Keep Gym", meta: "6–7.15pm · flexible · preserves Gym 3/3" },
+          { id: "jeopardy", title: "Choose Jeopardy Bar League", meta: "7–9pm · SJ · Free · food available" }
+        ]
+      },
+      {
+        id: "wed", label: "Wed evening", prompt: "The SF option requires leaving the synthetic office by 4.37pm.",
+        options: [
+          { id: "market", title: "Keep Summer Series Music + Market", meta: "6–8.30pm · SV · Free · dog friendly" },
+          { id: "loteria", title: "Choose Loteria Game Night", meta: "6–8pm · SF · 83m office-to-event route" }
+        ]
+      }
+    ];
+
+    const state = { decisions: {}, closeCalls: {}, approved: false };
+
+    function finalPlan() {
+      return basePlan.map(item => {
+        if (item.decision === "tue") {
+          return state.decisions.tue === "jeopardy"
+            ? { day: "Tue", title: publicEvents.jeopardy.title, meta: "SJ · Free · food available", event: "jeopardy" }
+            : { day: "Tue", title: "Gym", meta: "6–7.15pm · flexible", kind: "routine" };
+        }
+        if (item.decision === "wed") {
+          return state.decisions.wed === "loteria"
+            ? { day: "Wed", title: publicEvents.loteria.title, meta: "SF · Free with purchase", event: "loteria" }
+            : { day: "Wed", title: publicEvents.market.title, meta: "SV · Free · dog friendly", event: "market" };
+        }
+        if (item.closeCall === "fri" && state.closeCalls.fri) {
+          const event = publicEvents[state.closeCalls.fri];
+          return { day: "Fri", title: event.title, meta: `${event.venue} · ${event.price}`, event: state.closeCalls.fri };
+        }
+        if (item.closeCall === "sat" && state.closeCalls.sat) {
+          const event = publicEvents[state.closeCalls.sat];
+          return { day: "Sat", title: event.title, meta: `${event.venue} · ${event.price}`, event: state.closeCalls.sat };
+        }
+        return item;
+      });
+    }
+
+    function renderWeek() {
+      const plan = finalPlan();
+      document.querySelector("#week-list").replaceChildren(...plan.map(item => {
+        const row = document.createElement("div"); row.className = "day-row";
+        const day = document.createElement("div"); day.className = "day"; day.textContent = item.day;
+        const slot = document.createElement("div"); slot.className = "slot";
+        const copy = document.createElement("div"); copy.className = "slot-copy";
+        const title = document.createElement("span"); title.className = "slot-title"; title.textContent = item.title;
+        const meta = document.createElement("span"); meta.className = "slot-meta"; meta.textContent = item.meta;
+        copy.append(title, meta);
+        const badge = document.createElement("span");
+        badge.className = `state ${item.decision && !state.decisions[item.decision] ? "decision" : ""}`;
+        badge.textContent = item.decision && !state.decisions[item.decision] ? "Needs decision" : "Selected";
+        slot.append(copy, badge); row.append(day, slot); return row;
+      }));
+      renderCalendar(plan);
+    }
+
+    function renderDecision() {
+      const remaining = decisions.filter(decision => !state.decisions[decision.id]);
+      const host = document.querySelector("#decision-host");
+      const done = decisions.length - remaining.length;
+      document.querySelectorAll("#decision-progress span").forEach((bar, index) => bar.classList.toggle("done", index < done));
+      document.querySelector("#decision-count").textContent = String(remaining.length);
+      document.querySelector("#close-calls-button").disabled = remaining.length > 0;
+      document.querySelector("#approve-button").disabled = remaining.length > 0;
+      if (!remaining.length) {
+        const complete = document.createElement("div"); complete.className = "decision-card";
+        complete.innerHTML = `<div class="eyebrow">Review complete</div><h3>All required decisions are saved</h3><p>Approve this plan now, or review close calls first.</p>`;
+        host.replaceChildren(complete); return;
+      }
+      const decision = remaining[0];
+      const card = document.createElement("div"); card.className = "decision-card";
+      const eyebrow = document.createElement("div"); eyebrow.className = "eyebrow"; eyebrow.textContent = decision.label;
+      const heading = document.createElement("h3"); heading.textContent = decision.label;
+      const prompt = document.createElement("p"); prompt.textContent = decision.prompt;
+      card.append(eyebrow, heading, prompt);
+      decision.options.forEach(optionData => {
+        const option = document.createElement("div"); option.className = "option";
+        const title = document.createElement("strong"); title.textContent = optionData.title;
+        const meta = document.createElement("span"); meta.textContent = optionData.meta;
+        const button = document.createElement("button"); button.textContent = optionData.title;
+        button.addEventListener("click", () => {
+          state.decisions[decision.id] = optionData.id;
+          renderWeek(); renderDecision();
+        });
+        option.append(title, meta, button); card.append(option);
+      });
+      host.replaceChildren(card);
+    }
+
+    function renderCalendar(plan) {
+      const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+      document.querySelector("#calendar-grid").replaceChildren(...days.map(dayName => {
+        const day = document.createElement("div"); day.className = "calendar-day";
+        const heading = document.createElement("strong"); heading.textContent = dayName;
+        day.append(heading);
+        plan.filter(item => item.day === dayName && !item.decision).forEach(item => {
+          const event = document.createElement("div"); event.className = `cal-event ${item.kind === "routine" ? "routine" : ""}`;
+          event.textContent = item.title; day.append(event);
+        });
+        return day;
+      }));
+    }
+
+    function openDrawer(type) {
+      const drawer = document.querySelector("#drawer");
+      const title = document.querySelector("#drawer-title");
+      const content = document.querySelector("#drawer-content");
+      if (type === "events") {
+        title.textContent = "Selected event details";
+        content.replaceChildren(...finalPlan().filter(item => item.event).map(item => {
+          const event = publicEvents[item.event];
+          const detail = document.createElement("div"); detail.className = "event-detail";
+          detail.innerHTML = `<h3>${event.title}</h3><p>${item.day} · ${event.time} · ${event.venue}</p><p>${event.price}</p><a href="${event.source}" target="_blank" rel="noreferrer">Open public source</a><div class="reason-tags">${event.reasons.map(reason => `<span>${reason}</span>`).join("")}</div>`;
+          return detail;
+        }));
+      } else {
+        title.textContent = "Close calls";
+        content.innerHTML = "";
+        const calls = [
+          { id: "fri", label: "Fri evening", current: "plaza", alternatives: ["jointChiefs", "ajaVu"] },
+          { id: "sat", label: "Sat afternoon", current: "stern", alternatives: ["helado"] }
+        ];
+        calls.forEach(call => {
+          const block = document.createElement("div"); block.className = "close-call";
+          const h = document.createElement("h3"); h.textContent = call.label; block.append(h);
+          call.alternatives.forEach(altId => {
+            const currentId = state.closeCalls[call.id] || call.current;
+            const current = publicEvents[currentId]; const alt = publicEvents[altId];
+            const compare = document.createElement("div"); compare.className = "compare";
+            compare.innerHTML = `<div class="compare-item"><span>Current</span><b>${current.title}</b><span>${current.time} · ${current.venue}</span></div><div class="compare-item alt"><span>Alternative</span><b>${alt.title}</b><span>${alt.time} · ${alt.venue} · ${alt.price}</span></div>`;
+            const tradeoff = document.createElement("p"); tradeoff.className = "tradeoff";
+            tradeoff.textContent = call.id === "fri" ? "Relevant trade-off: different venue, price certainty, and event duration." : "Relevant trade-off: major-artist rarity versus dog-friendly access and a verified end time.";
+            const pick = document.createElement("button"); pick.className = "button secondary"; pick.textContent = `Pick ${alt.title}`;
+            pick.addEventListener("click", () => { state.closeCalls[call.id] = altId; renderWeek(); openDrawer("close-calls"); });
+            block.append(compare, tradeoff, pick);
+          });
+          content.append(block);
+        });
+        const approve = document.createElement("button"); approve.className = "button approve"; approve.textContent = "Approve for calendar";
+        approve.addEventListener("click", approvePlan); content.append(approve);
+      }
+      drawer.hidden = false;
+    }
+
+    function closeDrawer() { document.querySelector("#drawer").hidden = true; }
+    function approvePlan() {
+      state.approved = true; closeDrawer(); renderCalendar(finalPlan());
+      const success = document.querySelector("#calendar-success"); success.className = "success"; success.textContent = "Updated Plan - Now on Calendar"; success.hidden = false;
+      document.querySelector("#calendar-subtitle").textContent = "Approved demo entries are shown below. No live calendar was accessed.";
+      switchView("calendar");
+    }
+
+    function switchView(view) {
+      document.querySelectorAll(".view").forEach(section => section.hidden = section.id !== `${view}-view`);
+      document.querySelectorAll(".tab").forEach(tab => tab.setAttribute("aria-selected", String(tab.dataset.view === view)));
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    document.querySelectorAll(".tab").forEach(tab => tab.addEventListener("click", () => switchView(tab.dataset.view)));
+    document.querySelectorAll("[data-drawer]").forEach(button => button.addEventListener("click", () => openDrawer(button.dataset.drawer)));
+    document.querySelector("#drawer-close").addEventListener("click", closeDrawer);
+    document.querySelector(".drawer-dismiss").addEventListener("click", closeDrawer);
+    document.querySelector("#approve-button").addEventListener("click", approvePlan);
+    document.addEventListener("keydown", event => { if (event.key === "Escape") closeDrawer(); });
+    renderWeek(); renderDecision();
+  </script>
+</body>
+</html>
